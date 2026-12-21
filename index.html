@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHAI ON SPOT – बिलिंग</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#EEF3EF;--card:#fff;--ink:#12302A;--mut:#5D7770;--g:#0F5C4D;--g2:#D7EBE3;--a:#E8A33D;--r:#C0392B;--line:#D5E1DB;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1B17;--card:#142923;--ink:#E6F2ED;--mut:#8FAAA2;--g:#3FB594;--g2:#1B3A32;--line:#24443B}}
+:root[data-theme="dark"]{--bg:#0C1B17;--card:#142923;--ink:#E6F2ED;--mut:#8FAAA2;--g:#3FB594;--g2:#1B3A32;--line:#24443B}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Mukta,system-ui,sans-serif;font-size:16px;padding-bottom:84px}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:4px 0 2px;font-weight:800}h2{font-size:17px;margin:18px 0 8px}
+.sub{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.hero{background:var(--g);color:#fff;border:0;border-radius:18px;padding:18px}
+.hero .big{font-size:40px;font-weight:800;line-height:1.1}
+.hero .sub{color:#BFE3D7}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.grow{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{font-size:13px;color:var(--mut)}.v{font-size:22px;font-weight:800}
+.red{color:var(--r)}.grn{color:var(--g)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:600;background:var(--g);color:#fff}
+button.sec{background:var(--g2);color:var(--g)}button.amb{background:var(--a);color:#2b1d00}button.sm{padding:6px 12px;font-size:14px}
+button:disabled{opacity:.4}
+input,select{font:inherit;width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs button{flex:1;background:none;color:var(--mut);padding:8px 2px;font-size:13px;border-radius:10px}
+.tabs button.on{color:var(--g);background:var(--g2)}.tabs .e{display:block;font-size:20px}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.p{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;position:relative}
+.p.in{border-color:var(--g);background:var(--g2)}.p .em{font-size:30px}.p b{display:block;font-size:14px}
+.p .q{position:absolute;top:4px;right:6px;background:var(--g);color:#fff;border-radius:99px;font-size:12px;padding:0 7px}
+.p.out{opacity:.4}
+.bar{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));max-width:540px;margin:auto;background:var(--g);color:#fff;border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:4}
+.bar button{background:#fff;color:var(--g)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:7px 12px;border-radius:99px;background:var(--g2);color:var(--g);font-weight:600;cursor:pointer;border:1.5px solid transparent}
+.chip.on{background:var(--g);color:#fff}
+.note{background:#fff7e6;color:#5a3d00;border-radius:10px;padding:10px;font-weight:600;margin-top:8px}
+.rc{font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre-wrap;background:#fff;color:#111;border-radius:10px;padding:12px;border:1px dashed #999}
+.hid{display:none}
+.mbar{height:8px;border-radius:9px;background:var(--g2);overflow:hidden}.mbar i{display:block;height:100%;background:var(--g)}
+a.wa{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;font-weight:800;padding:13px;border-radius:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="tabs" id="tabs"></div>
+<button id="lo" class="sec sm hid" onclick="logout()" style="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:6">लॉगआउट</button>
+<script>
+const $=s=>document.querySelector(s);
+let S={p:[],c:[],bills:[],n:125};
+try{const r=localStorage.getItem('apnamart2');if(r)S=JSON.parse(r)}catch(e){}
+let db=null,owner=false,role=null,pins=null,pinsReady=false,lr='owner',msg='',bsy=0,synced=0;
+try{role=localStorage.getItem('apnarole')}catch(e){}
+const put=(k,o)=>{if(db)db.doc(k+'/'+o.id).set(o).catch(()=>{});else save()};
+const save=()=>{if(db)return;try{localStorage.setItem('apnamart2',JSON.stringify(S))}catch(e){}};
+let view='home',cart={},cust='सामान्य ग्राहक',pay=null,method='रोख',recv=0,range='आज',last=null,toast='';
+const R=n=>'₹'+Math.round(n).toLocaleString('mr-IN');
+const total=()=>S.p.reduce((t,p)=>t+(cart[p.id]||0)*p.s,0);
+const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+function go(v){view=v;pay=null;last=null;render()}
+function inRange(b){const d=(Date.now()-b.t)/864e5;return range==='आज'?new Date(b.t).toDateString()===new Date().toDateString():range==='७ दिवस'?d<7:d<30}
+function home(){
+ const bs=S.bills.filter(inRange),sales=bs.reduce((a,b)=>a+b.tot,0),prof=bs.reduce((a,b)=>a+b.tot-b.cost,0);
+ const by=m=>bs.filter(b=>b.m===m).reduce((a,b)=>a+b.tot,0),due=S.c.reduce((a,c)=>a+c.d,0);
+ const low=S.p.filter(p=>p.st<=10).length;
+ return `<h1>CHAI ON SPOT</h1><div class="sub">आजचा हिशोब · ${new Date().toLocaleDateString('mr-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+ <div class="chips" style="margin:10px 0">${['आज','७ दिवस','महिना'].map(r=>`<span class="chip ${r===range?'on':''}" onclick="range='${r}';render()">${r}</span>`).join('')}</div>
+ <div class="card hero"><div class="sub">एकूण विक्री</div><div class="big">${R(sales)}</div><div class="sub">${bs.length} बिले · सरासरी ${R(bs.length?sales/bs.length:0)} · नफा ${R(prof)}</div></div>
+ <div class="grid2"><div class="card"><div class="k">गल्ला (रोख)</div><div class="v grn">${R(by('रोख'))}</div></div><div class="card"><div class="k">एकूण उधारी बाकी</div><div class="v red">${R(due)}</div></div></div>
+ <div class="card"><b>पेमेंट प्रकार</b>${['रोख','UPI','कार्ड','उधारी'].map(m=>`<div style="margin-top:10px"><div class="row sp"><span>${m}</span><b>${R(by(m))}</b></div><div class="mbar"><i style="width:${sales?by(m)/sales*100:0}%;${m==='उधारी'?'background:var(--r)':''}"></i></div></div>`).join('')}</div>
+ ${low?`<div class="note">⚠️ ${low} वस्तूंचा साठा कमी आहे — वस्तू विभाग पहा</div>`:''}
+ <button class="amb" style="width:100%;margin-top:12px;padding:16px;font-size:18px" onclick="cart={};cust='सामान्य ग्राहक';go('bill')">＋ नवीन बिल बनवा</button>`}
+function bill(){
+ if(last)return `<h1>✅ बिल तयार झाले</h1><div class="card"><div class="rc">${last.txt}</div>
+ ${last.back>0?`<div class="note">ग्राहकाला ${R(last.back)} परत द्या</div>`:''}
+ <div class="k" style="margin-top:10px">ग्राहकाचा WhatsApp नंबर</div><input id="wn" type="tel" inputmode="numeric" value="${last.ph||''}" placeholder="10 अंकी नंबर" oninput="$('#wa').href=waLink(this.value)"><a id="wa" class="wa" href="${waLink(last.ph||'')}">WhatsApp वर पाठवा</a></div>
+ <button class="sec" style="width:100%" onclick="cart={};go('bill')">पुढचे बिल</button>`;
+ if(pay){const t=total(),back=Math.max(0,recv-t);
+  return `<button class="sec sm" onclick="pay=null;render()">← मागे</button><h1>पेमेंट</h1><div class="sub">${cust}</div>
+  <div class="card hero"><div class="sub">एकूण रक्कम (${count()} वस्तू)</div><div class="big">${R(t)}</div></div>
+  <div class="chips" style="margin:10px 0">${['रोख','UPI','कार्ड','उधारी'].map(m=>`<span class="chip ${m===method?'on':''}" onclick="method='${m}';render()">${m}</span>`).join('')}</div>
+  ${method==='रोख'?`<div class="card"><div class="k">ग्राहकाने किती दिले?</div><input id="recv" type="number" inputmode="numeric" value="${recv||''}" oninput="recv=+this.value;upd()" placeholder="₹">
+  <div class="chips" style="margin-top:8px">${[10,20,50,100,200,500].map(n=>`<span class="chip" onclick="recv=(recv||0)+${n};render()">+₹${n}</span>`).join('')}<span class="chip" onclick="recv=${t};render()">बरोबर</span></div>
+  <div class="note" id="back">${recv<t?`अजून ${R(t-recv)} कमी आहेत`:`परत द्या: ${R(back)}`}</div></div>`:''}
+  ${method==='उधारी'&&cust==='सामान्य ग्राहक'?`<div class="note">उधारीसाठी आधी ग्राहक निवडा (मागे जा)</div>`:''}
+  <button id="fin" style="width:100%;padding:16px" ${method==='उधारी'&&cust==='सामान्य ग्राहक'||method==='रोख'&&recv<t?'disabled':''} onclick="finish()">✓ ${method==='रोख'?'मिळाले · '+R(back)+' परत द्या':'बिल पूर्ण करा'}</button>`}
+ return `<h1>नवीन बिल</h1><select onchange="cust=this.value;render()">${['सामान्य ग्राहक',...S.c.map(c=>c.n)].map(n=>`<option ${n===cust?'selected':''}>${n}</option>`).join('')}</select>
+ <div class="row" style="margin-top:8px"><input id="bcn" style="min-width:0" placeholder="नवीन ग्राहकाचे नाव"><input id="bcp" style="min-width:0" type="tel" inputmode="numeric" placeholder="WhatsApp नंबर"><button class="sm sec" style="white-space:nowrap" onclick="newBC()">+ ग्राहक</button></div>
+ <h2>वस्तू निवडा</h2>${S.p.length?'':`<div class="note">अजून वस्तू नाहीत. आधी <b onclick="go('prods')" style="text-decoration:underline;cursor:pointer">वस्तू</b> विभागात वस्तू जोडा.</div>`}<div class="pg">${S.p.map(p=>{const q=cart[p.id]||0;return `<div class="p ${q?'in':''} ${p.st<=0?'out':''}" onclick="add(${p.id},1)">${q?`<span class="q">${q}</span>`:''}<div class="em">${p.e}</div><b>${p.n}</b><div class="sub">${R(p.s)}/${p.u}</div>${q?`<button class="sm sec" style="margin-top:6px" onclick="event.stopPropagation();add(${p.id},-1)">− 1</button>`:''}</div>`}).join('')}</div>
+ ${count()?`<div class="bar"><div><b>${R(total())}</b><div style="font-size:13px">${count()} वस्तू निवडल्या</div></div><button onclick="recv=0;method='रोख';pay=1;render()">पुढे →</button></div>`:''}`}
+function upd(){const t=total(),el=$('#back');if(el)el.textContent=recv<t?`अजून ${R(t-recv)} कमी आहेत`:`परत द्या: ${R(recv-t)}`;const f=$('#fin');if(f){f.disabled=method==='रोख'&&recv<t;f.textContent='✓ मिळाले · '+R(back)+' परत द्या'}}
+function add(id,d){const p=S.p.find(x=>x.id===id),q=(cart[id]||0)+d;if(q<0||q>p.st)return;cart[id]=q;if(!q)delete cart[id];render()}
+function finish(){
+ const t=total(),items=S.p.filter(p=>cart[p.id]),cost=items.reduce((a,p)=>a+cart[p.id]*p.b,0),back=method==='रोख'?recv-t:0;
+ items.forEach(p=>{p.st-=cart[p.id];put('products',p)});
+ if(method==='उधारी'){const c=S.c.find(x=>x.n===cust);if(c){c.d+=t;put('customers',c)}}
+ const no='INV-'+String(Date.now()).slice(-6);const bo={id:no,t:Date.now(),tot:t,cost,m:method,c:cust};S.bills.push(bo);put('bills',bo);
+ const L=items.map((p,i)=>`${i+1}. ${p.n}  ${cart[p.id]} x ${p.s} = ${cart[p.id]*p.s}`).join('\n');
+ const txt=`*CHAI ON SPOT*\nबिल: ${no}\nग्राहक: ${cust}\n${new Date().toLocaleString('mr-IN')}\n--------------\n${L}\n--------------\nएकूण: ₹${t}\nपेमेंट: ${method}\n\nधन्यवाद! पुन्हा भेट द्या 🙏`;
+ save();last={txt,back,ph:(S.c.find(x=>x.n===cust)||{}).ph||''};pay=null;render()}
+function prods(){return `<h1>वस्तू</h1><div class="sub">${S.p.length} वस्तू</div>
+ ${S.p.length?'':`<div class="note">अजून एकही वस्तू नाही. खाली नाव आणि दर टाकून पहिली वस्तू जोडा.</div>`}${S.p.map(p=>`<div class="card row"><div style="font-size:30px">${p.e}</div><div class="grow"><b>${p.n}</b><div class="sub">${R(p.s)}/${p.u}${owner?' · खरेदी '+R(p.b):''}</div><span class="chip ${p.st<=10?'':'on'}" style="padding:2px 10px;font-size:13px;${p.st<=10?'background:#fde4e0;color:var(--r)':''}">साठा ${p.st} ${p.u}</span></div><button class="sec sm" onclick="stock(${p.id})">+10</button></div>`).join('')}
+ <div class="card"><b>नवीन वस्तू</b><div class="grid2" style="margin-top:8px"><input id="nn" placeholder="नाव"><input id="nu" placeholder="एकक (किलो, नग)"><input id="ns" type="number" placeholder="विक्री दर ₹"><input id="nb" type="number" placeholder="खरेदी दर ₹"></div><button style="width:100%;margin-top:8px" onclick="newP()">जोडा</button></div>`}
+function stock(id){const p=S.p.find(p=>p.id===id);p.st+=10;put('products',p);render()}
+function newP(){const n=$('#nn').value.trim(),s=+$('#ns').value;if(!n||!s)return;const o={id:Date.now(),n,e:'📦',s,b:+$('#nb').value||s*.8,st:10,u:$('#nu').value||'नग'};S.p.push(o);put('products',o);render()}
+function udhari(){return `<h1>उधारी</h1><div class="sub">एकूण बाकी ${R(S.c.reduce((a,c)=>a+c.d,0))}</div>
+ ${S.c.map((c,i)=>`<div class="card"><div class="row sp"><b>${c.n}</b><b class="${c.d?'red':'grn'}">${R(c.d)}</b></div>${c.d?`<div class="row" style="margin-top:8px"><input id="u${i}" type="number" placeholder="किती मिळाले ₹"><button class="sm" onclick="rcv(${i})">पैसे मिळाले</button></div>`:''}</div>`).join('')}
+ <div class="card"><b>नवीन ग्राहक</b><div class="row" style="margin-top:8px"><input id="cn" placeholder="नाव"><input id="cp" type="tel" inputmode="numeric" placeholder="WhatsApp नंबर"><button class="sm" onclick="newC()">जोडा</button></div></div>`}
+function rcv(i){const v=+$('#u'+i).value;if(v>0){S.c[i].d=Math.max(0,S.c[i].d-v);put('customers',S.c[i]);render()}}
+function waLink(n){const d=String(n).replace(/\D/g,'').replace(/^0+/,'');const t=encodeURIComponent(last.txt);return d?`https://wa.me/${d.length===10?'91'+d:d}?text=${t}`:`https://wa.me/?text=${t}`}
+function newBC(){const n=$('#bcn').value.replace(/[<>&"'`]/g,'').trim();if(!n||S.c.some(c=>c.n===n))return;const o={id:Date.now(),n,d:0,ph:($('#bcp').value||'').replace(/\D/g,'')};S.c.push(o);put('customers',o);cust=n;render()}
+function newC(){const n=$('#cn').value.replace(/[<>&"'`]/g,'').trim();if(n){const o={id:Date.now(),n,d:0,ph:($('#cp').value||'').replace(/\D/g,'')};S.c.push(o);put('customers',o);render()}}
+function render(keep){
+ if(keep===true)return;
+ $('#lo').classList.toggle('hid',!role);
+ if(!role){$('#tabs').innerHTML='';$('#app').innerHTML=login();return}
+ owner=role==='owner';if(!owner)view='bill';
+ $('#app').innerHTML={home,bill,prods,udhari}[view]();
+ $('#tabs').innerHTML=[['home','🏠','हिशोब'],['bill','🧾','नवीन बिल'],['prods','📦','वस्तू'],['udhari','📒','उधारी']].filter(()=>owner).map(([k,e,l])=>`<button class="${k===view?'on':''}" onclick="${k==='bill'?"cart={};cust='सामान्य ग्राहक';":''}go('${k}')"><span class="e">${e}</span>${l}</button>`).join('');
+ if(pay&&method==='रोख'){const el=$('#recv');if(el&&document.activeElement!==el&&keep!==true){}}
+}
+const H=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('chai'+t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function startSync(){if(!db)return;const sub=(k,f)=>db.collection(k).onSnapshot(sn=>{if(document.activeElement&&document.activeElement.tagName==='INPUT')return;f(sn.docs.map(d=>d.data()));render()});
+ if(!synced){synced=1;sub('products',a=>S.p=a);sub('customers',a=>S.c=a.sort((x,y)=>x.id-y.id))}
+ if(role==='owner'&&!bsy){bsy=1;sub('bills',a=>S.bills=a)}}
+function login(){
+ const T='<h1>CHAI ON SPOT</h1>';
+ if(!pinsReady)return T+'<div class="sub">लोड होत आहे…</div>';
+ const m=msg?`<div class="note">${msg}</div>`:'';
+ if(!pins)return T+`<div class="sub">पहिल्यांदा सेटअप — दोन PIN ठरवा</div><div class="card"><div class="k">मालकाचा PIN</div><input id="po" type="password" inputmode="numeric" maxlength="6"><div class="k" style="margin-top:8px">कर्मचाऱ्याचा PIN</div><input id="ps" type="password" inputmode="numeric" maxlength="6">${m}<button style="width:100%;margin-top:10px" onclick="setup()">सेव्ह करा</button></div>`;
+ return T+`<div class="sub">लॉगिन करा</div><div class="chips" style="margin:12px 0"><span class="chip ${lr==='owner'?'on':''}" onclick="lr='owner';msg='';render()">मालक</span><span class="chip ${lr==='staff'?'on':''}" onclick="lr='staff';msg='';render()">कर्मचारी</span></div><div class="card"><div class="k">PIN टाका</div><input id="pin" type="password" inputmode="numeric" maxlength="6" onkeydown="if(event.key==='Enter')doLogin()">${m}<button style="width:100%;margin-top:10px" onclick="doLogin()">लॉगिन</button></div>`}
+async function doLogin(){const h=await H($('#pin').value);
+ if(h===pins[lr==='owner'?'o':'s']){role=lr;msg='';try{localStorage.setItem('apnarole',role)}catch(e){}startSync()}else msg='चुकीचा PIN';render()}
+async function setup(){const o=$('#po').value,s=$('#ps').value;
+ if(o.length<4||s.length<4||o===s){msg='दोन्ही PIN किमान ४ अंकी आणि वेगळे हवेत';render();return}
+ const n={id:'pins',o:await H(o),s:await H(s)};
+ try{if(db)await db.doc('settings/pins').set(n);else localStorage.setItem('apnamart2pins',JSON.stringify(n));pins=n;msg='';role='owner';try{localStorage.setItem('apnarole','owner')}catch(e){}startSync()}catch(e){msg='फक्त मालक सेटअप करू शकतो'}
+ render()}
+function logout(){try{localStorage.removeItem('apnarole')}catch(e){}role=null;owner=false;pay=null;last=null;cart={};view='home';render()}
+render();
+(async()=>{try{
+ db=null;
+ if(db){S={p:[],c:[],bills:[]};
+  db.doc('settings/pins').onSnapshot(sn=>{if(!sn.exists&&sn.metadata&&sn.metadata.fromCache)return;if(document.activeElement&&document.activeElement.tagName==='INPUT')return;pins=sn.exists?sn.data():null;pinsReady=true;render()});
+  if(role)startSync();
+ }else{try{pins=JSON.parse(localStorage.getItem('apnamart2pins'))}catch(e){}pinsReady=true}
+}catch(e){pinsReady=true}
+render()})();
+</script>
+</body>
+</html>
